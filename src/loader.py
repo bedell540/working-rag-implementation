@@ -24,7 +24,6 @@ def ingest_psc_record(record: dict[str, Any]) -> dict[str, Any]:
     short_name = clean_str(record.get("shortName"))
     long_name = clean_str(record.get("longName"))
     includes = clean_str(record.get("includes"))
-    excludes = clean_str(record.get("excludes"))
     parent_cat = clean_str(record.get("spendCategoryParent"))
     parent_title = clean_str(record.get("spendCategoryParentTitle"))
     spend_cat = clean_str(record.get("spendCategory"))
@@ -56,7 +55,6 @@ def ingest_psc_record(record: dict[str, Any]) -> dict[str, Any]:
             "shortName": short_name,
             "longName": long_name,
             "includes": includes,
-            "excludes": excludes,
             "spendCategory": spend_cat,
             "spendCategoryTitle": spend_title,
             "spendCategoryParent": parent_cat,

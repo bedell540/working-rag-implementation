@@ -36,7 +36,6 @@ class BM25Search:
                     "score": round(float(score), 4),
                     "longName": rec["metadata"]["longName"],
                     "includes": rec["metadata"]["includes"],
-                    "excludes": rec["metadata"]["excludes"],
                 }
             )
         return results
