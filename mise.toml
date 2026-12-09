@@ -1,6 +1,7 @@
 [tools]
 python = "3.12"
 uv = "latest"
+ollama = "latest"
 
 [env]
 _.python.venv = { path = ".venv", create = true }
@@ -9,7 +10,36 @@ _.python.venv = { path = ".venv", create = true }
 description = "Install dependencies into virtual environment"
 run = "uv pip install -r requirements.txt"
 
+[tasks."ollama:start"]
+description = "Start Ollama server in background if not already running"
+run = """
+if ! curl -s http://localhost:11434/api/tags > /dev/null 2>&1; then
+  echo "Starting Ollama server..."
+  ollama serve > /dev/null 2>&1 &
+  for i in {1..15}; do
+    if curl -s http://localhost:11434/api/tags > /dev/null 2>&1; then
+      echo "Ollama is ready!"
+      break
+    fi
+    sleep 1
+  done
+else
+  echo "Ollama is already running."
+fi
+"""
+
+[tasks."ollama:pull"]
+description = "Pull required nomic-embed-text embedding model"
+depends = ["ollama:start"]
+run = "ollama pull nomic-embed-text"
+
+[tasks.setup]
+description = "Full setup: install Python deps and prepare Ollama with nomic-embed-text"
+depends = ["install", "ollama:pull"]
+alias = ["init"]
+
 [tasks.main]
-description = "Run main RAG search with BM25"
+description = "Run main RAG search with BM25 and Vector Search"
+depends = ["ollama:start"]
 run = "python src/main.py"
 alias = ["run", "start", "search"]
