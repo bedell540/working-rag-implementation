@@ -8,6 +8,7 @@ if str(src_dir) not in sys.path:
 
 from bm25 import BM25Search
 from config import get_default_model, get_embedding_provider
+from hybrid import HybridSearch
 from loader import load_pscs
 from vector_search import VectorSearch
 
@@ -30,10 +31,13 @@ def main() -> None:
     print(f"Building VectorSearch index on sample of {sample_size} records...")
     vector_index = VectorSearch(records[:sample_size], provider=provider, model=model)
 
+    print(f"Building HybridSearch index on sample of {sample_size} records...")
+    hybrid_index = HybridSearch(records[:sample_size], embed_model=model, provider=provider)
+
     queries = sys.argv[1:] if len(sys.argv) > 1 else ["1005 brushes", "aircraft turrets"]
 
     for q in queries:
-        print(f"\n{'='*50}\nQuery: '{q}'")
+        print(f"\n{'='*60}\nQuery: '{q}'")
         print("\n--- BM25 Keyword Search ---")
         bm25_results = keyword_index.search(q, top_k=2)
         for hit in bm25_results:
@@ -42,6 +46,11 @@ def main() -> None:
         print(f"\n--- Vector Semantic Search ({provider}: {model}) ---")
         vector_results = vector_index.search(q, top_k=2)
         for hit in vector_results:
+            print(" ", hit)
+
+        print("\n--- Hybrid Search (Reciprocal Rank Fusion) ---")
+        hybrid_results = hybrid_index.search(q, top_k=2)
+        for hit in hybrid_results:
             print(" ", hit)
 
 

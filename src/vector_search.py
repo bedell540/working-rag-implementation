@@ -12,10 +12,11 @@ class VectorSearch:
         records: list[dict[str, Any]],
         provider: str | None = None,
         model: str | None = None,
+        embed_model: str | None = None,
     ):
         self.records = records
         self.provider = (provider or get_embedding_provider()).lower()
-        self.model = model or get_default_model(self.provider)
+        self.model = embed_model or model or get_default_model(self.provider)
         self.doc_matrix = embed_texts(
             [rec["text"] for rec in records],
             provider=self.provider,
