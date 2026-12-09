@@ -9,7 +9,7 @@ _.python.venv = { path = ".venv", create = true }
 description = "Install dependencies into virtual environment"
 run = "uv pip install -r requirements.txt"
 
-[tasks.ingest]
-description = "Run PSC data ingestion"
-run = "python src/ingest_pscs.py"
-alias = ["ingest-pscs", "ingest_pscs"]
+[tasks.main]
+description = "Run main RAG search with BM25"
+run = "python src/main.py"
+alias = ["run", "start", "search"]

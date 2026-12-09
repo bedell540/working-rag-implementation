@@ -1,9 +1,6 @@
 import json
-import re
 from pathlib import Path
 from typing import Any
-
-from rank_bm25 import BM25Okapi
 
 
 def clean_str(value: Any) -> str:
@@ -73,7 +70,7 @@ def ingest_psc_record(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def load_pscs(json_path: str | Path) -> list[dict[str, Any]]:
+def load_pscs(json_path: str | Path = "data/pscs.json") -> list[dict[str, Any]]:
     """Load a JSON list of PSC records from disk and ingest each one."""
     path = Path(json_path)
     with path.open("r", encoding="utf-8") as f:
@@ -83,51 +80,3 @@ def load_pscs(json_path: str | Path) -> list[dict[str, Any]]:
         raise ValueError("Expected top-level JSON structure to be a list of PSC objects.")
 
     return [ingest_psc_record(rec) for rec in raw_records]
-
-
-def tokenize(text: str) -> list[str]:
-    """Split text into lowercase alphanumeric tokens, keeping codes like 1005 and 332994."""
-    return re.findall(r"[a-z0-9]+", text.lower())
-
-
-class BM25Search:
-    """Simple keyword search index over ingested PSC records."""
-
-    def __init__(self, records: list[dict[str, Any]]):
-        self.records = records
-        tokenized_docs = [tokenize(rec["text"]) for rec in records]
-        self.bm25 = BM25Okapi(tokenized_docs)
-
-    def search(self, query: str, top_k: int = 3) -> list[dict[str, Any]]:
-        query_tokens = tokenize(query)
-        scores = self.bm25.get_scores(query_tokens)
-
-        # Pair each record with its BM25 score and sort highest-first
-        ranked = sorted(
-            zip(self.records, scores),
-            key=lambda pair: pair[1],
-            reverse=True,
-        )[:top_k]
-
-        results = []
-        for rec, score in ranked:
-            results.append(
-                {
-                    "psc": rec["psc"],
-                    "score": round(float(score), 4),
-                    "longName": rec["metadata"]["longName"],
-                    "includes": rec["metadata"]["includes"],
-                    "excludes": rec["metadata"]["excludes"],
-                }
-            )
-        return results
-
-
-if __name__ == "__main__":
-    records = load_pscs("data/pscs.json")
-    keyword_index = BM25Search(records)
-
-    for q in ["1005 brushes", "332999 bayonets", "aircraft turrets"]:
-        print(f"\nQuery: {q}")
-        for hit in keyword_index.search(q, top_k=2):
-            print(" ", hit)
