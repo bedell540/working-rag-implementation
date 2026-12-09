@@ -43,7 +43,6 @@ def ingest_psc_record(record: dict[str, Any]) -> dict[str, Any]:
             f"OCC: {occ_desc} ({occ})",
             f"NAICS: {', '.join(naics_list)}",
             f"Includes: {includes}",
-            f"Excludes: {excludes}",
             f"Start Date: {start_date}",
         ]
     )
